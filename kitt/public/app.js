@@ -40,6 +40,9 @@
   const voiceSel = $("voice");
   const textForm = $("text-form");
   const textInput = $("text-input");
+  const pitchEl = $("pitch");
+  const rateEl = $("rate");
+  const testBtn = $("test");
 
   const STATUS = {
     standby: "STANDING BY",
@@ -185,10 +188,14 @@
     } catch {
       /* storage unavailable, fine */
     }
+    // Prefer natural or neural sounding male voices, which suit a calm, measured assistant.
+    const score = (v) =>
+      (/natural|neural|online/i.test(v.name) ? 3 : 0) +
+      (/guy|davis|christopher|eric|roger|steffan|brian|ryan|andrew|david|daniel|mark|alex|aaron|male/i.test(v.name) ? 2 : 0) +
+      (/^en[-_](US|GB)/i.test(v.lang) ? 1 : 0);
     const preferred =
       list.find((v) => v.voiceURI === saved) ||
-      list.find((v) => /david|daniel|guy|mark|alex|male/i.test(v.name)) ||
-      list[0];
+      list.reduce((best, v) => (score(v) > score(best) ? v : best), list[0]);
 
     voiceSel.textContent = "";
     for (const v of list) {
@@ -204,6 +211,26 @@
     if (!synth) return null;
     return synth.getVoices().find((v) => v.voiceURI === voiceSel.value) || null;
   }
+
+  function loadSetting(key, el) {
+    try {
+      const v = localStorage.getItem(key);
+      if (v !== null && v !== "") el.value = v;
+    } catch {
+      /* ignore */
+    }
+  }
+  function saveSetting(key, el) {
+    try {
+      localStorage.setItem(key, el.value);
+    } catch {
+      /* ignore */
+    }
+  }
+  loadSetting("kitt-pitch", pitchEl);
+  loadSetting("kitt-rate", rateEl);
+  pitchEl.addEventListener("change", () => saveSetting("kitt-pitch", pitchEl));
+  rateEl.addEventListener("change", () => saveSetting("kitt-rate", rateEl));
 
   voiceSel.addEventListener("change", () => {
     try {
@@ -236,8 +263,8 @@
       u.voice = voice;
       u.lang = voice.lang;
     }
-    u.pitch = 0.85;
-    u.rate = 1.0;
+    u.pitch = Number(pitchEl.value);
+    u.rate = Number(rateEl.value);
     u.onboundary = () => {
       speakBump = 0.5;
     };
@@ -372,6 +399,13 @@
     if (e.target.closest("input, select, textarea, button")) return;
     e.preventDefault();
     toggle();
+  });
+
+  testBtn.addEventListener("click", () => {
+    if (state === "standby" || state === "speaking") {
+      cancelListening();
+      speak("Good evening. All systems are online and standing by.");
+    }
   });
 
   textForm.addEventListener("submit", (e) => {
