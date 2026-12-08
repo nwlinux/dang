@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KITT Voice Module</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <button id="module" class="module" type="button" aria-label="Start or stop listening">
+      <div class="col" id="col-left"></div>
+      <div class="col" id="col-center"></div>
+      <div class="col" id="col-right"></div>
+    </button>
+
+    <p id="status" class="status" role="status" aria-live="polite">STANDING BY</p>
+
+    <section class="log" id="log" aria-label="Conversation"></section>
+
+    <form id="text-form" class="text-form" autocomplete="off">
+      <input id="text-input" type="text" placeholder="Or type here, then press Enter" aria-label="Type a message">
+    </form>
+
+    <div class="controls">
+      <button id="talk" type="button">Talk (Space)</button>
+      <label><input id="keep" type="checkbox"> Keep listening</label>
+      <label class="voice-label">Voice
+        <select id="voice" aria-label="Speech voice"></select>
+      </label>
+    </div>
+
+    <p id="note" class="note"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

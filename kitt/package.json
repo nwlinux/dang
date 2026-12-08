@@ -1,0 +1,16 @@
+{
+  "name": "kitt-voice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KITT style voice assistant: red voice module visualizer, speech in, Claude reply, speech out.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}
